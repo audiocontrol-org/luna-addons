@@ -15,7 +15,7 @@ const cleared = (labels: ReadonlyArray<{ control: string; text: string }>): stri
 describe('app labels', () => {
   afterEach(stopRunning);
 
-  it('"Channel" to "560 EQ" clears the controls the new page leaves out, encoders 2_3 to 2_8 among them', async () => {
+  it('"Main" to "560 EQ" clears the controls the new page leaves out, encoders 2_3 to 2_8 among them', async () => {
     const { surface } = await rig();
     surface.labels.length = 0;
     surface.emit({ kind: 'role', role: 'page.next' });

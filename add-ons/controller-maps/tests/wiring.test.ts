@@ -35,7 +35,7 @@ describe('wiring', () => {
     const model = panelModel(appOf(r.running).state(), r.firstSession(), r.running.surface);
     expect(model.status).toBe('Ready');
     expect(model.target).toBe('Vocal · effect_2 · API Vision Channel Strip');
-    expect(model.page).toBe('Channel (1 of 2)');
+    expect(model.page).toBe('Main (1 of 2)');
     await r.receive('BF 0D 50');
     expect(r.valueOf('550_hf_freq')).toBeCloseTo(80 / 127, 6);
   });

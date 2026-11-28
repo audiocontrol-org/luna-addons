@@ -101,7 +101,7 @@ describe('panel model', () => {
     const params = visionParams().filter((p) => p.id !== '550_hf_freq');
     const resolution = resolve(bundle.maps, VISION, 0, params);
     const model = panelModel(state({ resolution, failures: ['label-failed: no port'] }), session, surface);
-    expect(model.status).toBe('Page "Channel" does not match LUNA');
+    expect(model.status).toBe('Page "Main" does not match LUNA');
     expect(model.problems).toEqual(['550_hf_freq: not reported by LUNA', 'label-failed: no port']);
     expect(model.rows).toEqual([]);
   });

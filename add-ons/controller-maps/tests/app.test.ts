@@ -32,7 +32,7 @@ describe('app', () => {
     expect(valueOf('550_hf_freq')).toBe(0.7);
     surface.emit({ kind: 'role', role: 'page.next' });
     await flush();
-    expect(surface.announcements).toEqual(['560 EQ 2/2', 'Channel 1/2']);
+    expect(surface.announcements).toEqual(['560 EQ 2/2', 'Main 1/2']);
   });
 
   it('page.previous goes back, and page(-1) and page(1) do the same as the roles', async () => {
@@ -42,12 +42,12 @@ describe('app', () => {
     expect(surface.announcements).toEqual(['560 EQ 2/2']);
     surface.emit({ kind: 'role', role: 'page.previous' });
     await flush();
-    expect(surface.announcements).toEqual(['560 EQ 2/2', 'Channel 1/2']);
+    expect(surface.announcements).toEqual(['560 EQ 2/2', 'Main 1/2']);
     app.page(-1);
     await flush();
     app.page(1);
     await flush();
-    expect(surface.announcements).toEqual(['560 EQ 2/2', 'Channel 1/2', '560 EQ 2/2', 'Channel 1/2']);
+    expect(surface.announcements).toEqual(['560 EQ 2/2', 'Main 1/2', '560 EQ 2/2', 'Main 1/2']);
   });
 
   it('an unmapped insert keeps transport', async () => {
@@ -163,14 +163,14 @@ describe('app', () => {
     expect(app.state().resolution?.ok).toBe(false);
     surface.emit({ kind: 'role', role: 'page.next' });
     await flush();
-    expect(surface.announcements).toEqual(['560 EQ 2/2', 'Channel 1/2']);
+    expect(surface.announcements).toEqual(['560 EQ 2/2', 'Main 1/2']);
     const r = app.state().resolution;
-    expect(r?.ok && r.pageName).toBe('Channel');
+    expect(r?.ok && r.pageName).toBe('Main');
     app.page(-1);
     await flush();
     app.page(1);
     await flush();
-    expect(surface.announcements).toEqual(['560 EQ 2/2', 'Channel 1/2', '560 EQ 2/2', 'Channel 1/2']);
+    expect(surface.announcements).toEqual(['560 EQ 2/2', 'Main 1/2', '560 EQ 2/2', 'Main 1/2']);
     move(surface, 'encoder_1_1', 0.61);
     await flush();
     expect(valueOf('550_hf_freq')).toBe(0.61);
@@ -241,7 +241,7 @@ describe('app', () => {
     surface.emit({ kind: 'role', role: 'page.next' });
     surface.emit({ kind: 'role', role: 'page.next' });
     await flush();
-    expect(surface.announcements).toEqual(['Channel 1/2']);
+    expect(surface.announcements).toEqual(['Main 1/2']);
     const first = visionMap().pages[0];
     if (!first) throw new Error('the API Vision map has no pages');
     expect(surface.labels).toEqual(first.assignments.map((a) => ({ control: a.control, text: a.parameter.name })));
@@ -256,7 +256,7 @@ describe('app', () => {
     await slot.setPlugin(VISION);
     await flush();
     const r = app.state().resolution;
-    expect(r?.ok && r.pageName).toBe('Channel');
+    expect(r?.ok && r.pageName).toBe('Main');
     expect(surface.labels.length).toBeGreaterThan(0);
     move(surface, 'encoder_1_1', 0.27);
     await flush();
