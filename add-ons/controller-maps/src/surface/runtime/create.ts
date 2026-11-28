@@ -124,9 +124,15 @@ export function createSurface(luna: Luna.Client, definition: SurfaceDefinition):
       const { cc, channel } = target.address;
       await link.write([fillMessage(message, { cc, channel, value: toSevenBit(normalized) }, `${id} follow`)]);
     },
+    // Empty text means no label: the profile says how its surface clears one (clear_label).
     async label(controlId, text) {
-      const messages = template(profile.protocol.label, 'label');
       const { cc, channel } = control(controlId).address;
+      if (text === '') {
+        const clear = template(profile.protocol.clear_label, 'clear_label');
+        await link.write(fillAll(clear, { cc, channel }, `${id} clear_label`));
+        return;
+      }
+      const messages = template(profile.protocol.label, 'label');
       await link.write(fillAll(messages, { cc, channel, text }, `${id} label`));
     },
     async announce(text) {

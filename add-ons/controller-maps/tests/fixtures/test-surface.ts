@@ -37,6 +37,7 @@ const profile: SurfaceProfile = {
     },
     follow: { sysex: 'F0 7D 20 {channel} {cc} {value} F7' },
     label: [{ sysex: 'F0 7D 30 {cc} {text} F7' }],
+    clear_label: [{ sysex: 'F0 7D 31 {cc} F7' }],
     announce: [{ sysex: 'F0 7D 31 {text} 00 F7' }],
     indicate: { message: { cc: { channel: '{channel}', number: '{cc}', value: '{state}' } }, off: 3 },
   },
