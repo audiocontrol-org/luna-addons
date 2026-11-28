@@ -17,6 +17,14 @@ function pluginOf(slot: Luna.Effect): string | undefined {
   return slot.isEmpty ? undefined : (slot.pluginId.value ?? undefined);
 }
 
+// The slot whose plug-in a chosen slot stands for: itself, or, for LUNA's `alias.<slot>`
+// chain entry (such as `alias.console`), the slot the alias names. Undefined when that slot
+// is missing.
+function effectiveSlot(track: Luna.Track, chosen: Luna.Effect): Luna.Effect | undefined {
+  const aliased = Luna.insertSlotForAlias(chosen.pluginId.value ?? '');
+  return aliased === undefined ? chosen : track.effects.byId(aliased);
+}
+
 function same(a: Target, b: Target): boolean {
   if (a.state === 'none' && b.state === 'none') return a.reason === b.reason;
   if (a.state === 'ready' && b.state === 'ready') {
@@ -46,19 +54,22 @@ export function createTargeting(session: Luna.Session): Targeting {
     set({ state: 'none', reason });
   };
 
+  let chosen: Luna.Effect | undefined;
+
   // Re-check the chosen track and slot; any loss ends the choice for good.
   const recheck = (track: Luna.Track, slot: Luna.Effect): void => {
-    if (target.state !== 'ready' || target.slot !== slot) return;
+    if (target.state !== 'ready' || chosen !== slot) return;
     if (session.tracks.byId(track.id) === undefined) {
       lose(DELETED_REASON);
       return;
     }
-    const pluginId = pluginOf(slot);
-    if (pluginId === undefined) {
+    const effective = pluginOf(slot) === undefined ? undefined : effectiveSlot(track, slot);
+    const pluginId = effective === undefined ? undefined : pluginOf(effective);
+    if (effective === undefined || pluginId === undefined) {
       lose(EMPTY_REASON);
       return;
     }
-    set({ state: 'ready', track, slot, pluginId });
+    set({ state: 'ready', track, slot: effective, pluginId });
   };
 
   return {
@@ -68,19 +79,26 @@ export function createTargeting(session: Luna.Session): Targeting {
       await track.effects.load();
       const slot = track.effects.byId(slotId);
       if (slot === undefined) throw new Error(`Track "${track.name.value ?? trackId}" has no slot ${slotId}`);
-      const pluginId = pluginOf(slot);
-      if (pluginId === undefined) {
-        throw new Error(`Track "${track.name.value ?? trackId}" slot ${slotId} is empty`);
+      const trackName = track.name.value ?? trackId;
+      if (pluginOf(slot) === undefined) throw new Error(`Track "${trackName}" slot ${slotId} is empty`);
+      const effective = effectiveSlot(track, slot);
+      const pluginId = effective === undefined ? undefined : pluginOf(effective);
+      if (effective === undefined || pluginId === undefined) {
+        const aliased = Luna.insertSlotForAlias(slot.pluginId.value ?? '');
+        throw new Error(`Track "${trackName}" slot ${slotId} stands for the ${aliased ?? 'unknown'} slot, which is empty`);
       }
       release();
+      chosen = slot;
       unsubs = [
         slot.pluginId.onChange(() => { recheck(track, slot); }),
         session.tracks.onChange(() => { recheck(track, slot); }),
       ];
-      set({ state: 'ready', track, slot, pluginId });
+      if (effective !== slot) unsubs.push(effective.pluginId.onChange(() => { recheck(track, slot); }));
+      set({ state: 'ready', track, slot: effective, pluginId });
     },
     clear() {
       release();
+      chosen = undefined;
       set({ state: 'none', reason: CHOOSE_REASON });
     },
     current: () => target,
