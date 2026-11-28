@@ -31,7 +31,7 @@ export interface Surface {
   onStatus(listener: () => void): Luna.Unsubscribe;
   onIntent(listener: (intent: Intent) => void): Luna.Unsubscribe; // nothing is emitted unless ready
   controls(): readonly SurfaceControlInfo[];
-  bindingText(role: Role): string | undefined; // e.g. "shift + button_side", for the panel
+  bindingText(role: Role): string | undefined; // e.g. "shift + pad_next", for the panel
   follow(control: string, normalized: number): Promise<void>; // only for `follows` controls
   label(control: string, text: string): Promise<void>;
   announce(text: string): Promise<void>;

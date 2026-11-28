@@ -67,12 +67,12 @@ describe('the controller boundary', () => {
       const [port] = FACTS.names.filter((n) => FACTS.ports.includes(n));
       if (port === undefined) throw new Error('test: the bundle names no port');
       const root = plant({
-        'core/e.ts': "export const isSide = (control: string): boolean => control === 'button_side';\n",
+        'core/e.ts': "export const isSide = (control: string): boolean => control === 'page_up';\n",
         'core/f.ts': `export const port = ${JSON.stringify(port)};\n`,
-        'core/g.ts': "// button_side, unquoted in a comment, is no literal\nexport const x = 1;\n",
+        'core/g.ts': "// page_up, unquoted in a comment, is no literal\nexport const x = 1;\n",
       });
       const report = describeViolations(scanBoundary(root, FACTS));
-      expect(report).toContain("core/e.ts:1: names a surface control id: 'button_side'");
+      expect(report).toContain("core/e.ts:1: names a surface control id: 'page_up'");
       expect(report).toContain('core/f.ts:1: names a device or vendor');
       expect(report).not.toContain('core/g.ts');
     });

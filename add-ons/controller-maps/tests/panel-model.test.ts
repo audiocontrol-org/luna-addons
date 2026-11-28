@@ -113,7 +113,7 @@ describe('panel model', () => {
     expect(model.status).toBe('Ready');
     expect(model.target).toBe('Vocal · effect_2 · API Vision Channel Strip');
     expect(model.page).toBe('560 EQ (2 of 2)');
-    expect(model.paging).toBe('Next: button_side · Previous: shift + button_side');
+    expect(model.paging).toBe('Next: page_down · Previous: page_up');
     expect(model.rows).toEqual(resolution.bindings.map((b) => ({ control: b.control, parameter: b.label })));
     expect(model.rows.length).toBe(13);
     expect(model.problems).toEqual([]);

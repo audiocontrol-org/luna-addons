@@ -28,7 +28,8 @@ interface Case {
   unknownReason: string;
   move: { inbound: string; control: string; value: number };
   freeButton: string;
-  next: { control: string; with: string };
+  next: string;
+  previous: { control: string; with?: string };
   follow: { control: string; sent: string };
   nonFollow: string;
   label: { control: string; text: string; sent: string[] };
@@ -50,7 +51,8 @@ const CASES: Case[] = [
     unknownReason: 'Unrecognised mode report 12 from lcxl3-daw',
     move: { inbound: 'BF 0D 40', control: 'encoder_1_1', value: 64 / 127 },
     freeButton: 'button_top_1',
-    next: { control: 'button_side', with: 'shift' },
+    next: 'page_down',
+    previous: { control: 'page_up' },
     follow: { control: 'encoder_1_1', sent: 'BF 0D 40' },
     nonFollow: 'fader_1',
     label: {
@@ -62,7 +64,7 @@ const CASES: Case[] = [
     announce: { text: 'Page 1', sent: ['F0 00 20 29 02 15 04 36 62 F7', 'F0 00 20 29 02 15 06 36 01 50 61 67 65 20 31 F7'] },
     indicatePlay: ['B0 74 21'],
     release: ['B0 74 00', 'F0 00 20 29 02 15 02 00 F7'],
-    bindingText: { 'page.next': 'button_side', 'page.previous': 'shift + button_side', 'transport.play': 'play', 'transport.record': 'record' },
+    bindingText: { 'page.next': 'page_down', 'page.previous': 'page_up', 'transport.play': 'play', 'transport.record': 'record' },
   },
   {
     name: 'fictional test-pad',
@@ -74,7 +76,8 @@ const CASES: Case[] = [
     unknownReason: 'Unrecognised mode report 12 from test-pad',
     move: { inbound: 'B2 28 40', control: 'knob_a', value: 64 / 127 },
     freeButton: 'pad_free',
-    next: { control: 'pad_next', with: 'fn' },
+    next: 'pad_next',
+    previous: { control: 'pad_next', with: 'fn' },
     follow: { control: 'knob_a', sent: 'F0 7D 20 03 28 40 F7' },
     nonFollow: 'knob_b',
     label: { control: 'knob_a', text: 'Gain', sent: ['F0 7D 30 28 47 61 69 6E F7'] },
@@ -210,15 +213,27 @@ describe.each(CASES)('surface runtime: $name', (c) => {
 
   it('a layout binding emits its role', async () => {
     const r = await ready(c);
-    await r.press(c.next.control, 127);
-    await r.press(c.next.control, 0);
+    await r.press(c.next, 127);
+    await r.press(c.next, 0);
     expect(r.intents).toEqual([{ kind: 'role', role: 'page.next' }]);
     r.intents.length = 0;
-    await r.press(c.next.with, 127);
+    const chord = c.previous.with;
+    if (chord !== undefined) await r.press(chord, 127);
+    await r.press(c.previous.control, 127);
+    await r.press(c.previous.control, 0);
+    if (chord !== undefined) await r.press(chord, 0);
+    expect(r.intents).toEqual([{ kind: 'role', role: 'page.previous' }]);
+  });
+
+  it('a chord binding fires only with its modifier held, and the modifier alone emits nothing', async () => {
+    const r = await ready(c);
+    const chord = c.previous.with;
+    if (chord === undefined) return;
+    await r.press(chord, 127);
     expect(r.intents).toEqual([]);
-    await r.press(c.next.control, 127);
-    await r.press(c.next.control, 0);
-    await r.press(c.next.with, 0);
+    await r.press(c.previous.control, 127);
+    await r.press(c.previous.control, 0);
+    await r.press(chord, 0);
     expect(r.intents).toEqual([{ kind: 'role', role: 'page.previous' }]);
   });
 
